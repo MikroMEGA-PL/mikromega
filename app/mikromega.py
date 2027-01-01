@@ -3,6 +3,8 @@ from collections import defaultdict, Counter
 BASE = os.path.dirname(os.path.abspath(__file__))
 LICENCJA = os.path.join(BASE, "licencja.json")
 UZYTE = os.path.join(os.environ.get("APPDATA", BASE), "MikroMEGA_uzyte.json")
+cache_wiki = {}
+model_glosu = {"model": None}
 WERSJA = "MEGA 1"
 TLO, BOK, POLE, BABEL, TEKST, SZARY, ZIEL = "#212121", "#171717", "#2f2f2f", "#2f2f2f", "#ececec", "#9b9b9b", "#00e65c"
 KLUCZE = set()
@@ -239,6 +241,7 @@ if aktywacja():
     tk.Label(glowna, text=f"MikroMEGA {WERSJA} uczy się co 2 godziny i może się mylić.", bg=TLO, fg=SZARY, font=("Segoe UI", 9)).pack(side="bottom", pady=(0, 10))
     pole.bind("<Return>", wyslij)
     czat.pack(fill="both", expand=True); nowy_czat(); o.state("zoomed"); o.after(300, pole.focus_force); o.mainloop()
+
 
 
 
