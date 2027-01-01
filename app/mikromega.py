@@ -264,31 +264,6 @@ def komendy15(pytanie):
         webbrowser.open("https://www.youtube.com/results?search_query=" + urllib.parse.quote(temat_f))
         return f"🎬 Otwieram filmiki na YouTube: {temat_f}"
     return None
-def komendy19(pytanie):
-    t = czysc(pytanie).strip(" .!?")
-    if t in ("nie wiem", "nie wiem.", "niewiem", "nie mam pojecia"):
-        return random.choice([
-            "Spoko! Ja bym poleciała na Księżyc 🌙 A Ty wolisz Księżyc czy Marsa?",
-            "Nie szkodzi! Wybierz: 🚗 auto, 🥋 karate, 🎮 gra, czy 🧩 zagadka?",
-            "To ja wybieram temat: zielony Superbird czy Fortnite?"])
-    if t in ("tak", "no", "jasne", "pewnie"):
-        return random.choice(["Super! To co robimy dalej?", "Świetnie! 🎉 Opowiedz mi więcej."])
-    if t in ("nie", "nie chce", "niee"):
-        return random.choice(["Ok, nie ma sprawy. Co innego?", "Dobra, zmieniamy temat. Quiz czy żart?"])
-    if t in ("ok", "okej", "dobrze", "spoko", "fajnie", "super"):
-        return random.choice(["😊 To co teraz?", "Fajnie! Wpisz: temat do rozmowy, albo zadaj mi pytanie."])
-    if t in ("czemu", "dlaczego", "po co"):
-        return "Bo tak działa świat 😄 Zapytaj dokładniej, np. dlaczego niebo jest niebieskie?"
-    if t in ("i co", "i co dalej", "co dalej"):
-        return "Możemy: 🧩 zagadka, 🎮 wisielec, 🖼 obraz: zielony superbird, albo 🔬 badanie: kosmos. Co wybierasz?"
-    if t in ("nudne", "nuda", "nudzi"):
-        return "To gramy! 🎮 Wpisz: wisielec albo zgadnij liczbę"
-    if len(t.split()) <= 2 and "?" not in pytanie:
-        return random.choice([
-            f"Rozumiem: {pytanie.strip()} 😊 Opowiedz mi o tym więcej!",
-            "Ciekawe! A co Ty o tym myślisz?",
-            "Ok! Chcesz o tym porozmawiać, czy robimy coś innego?"])
-    return None
 def odpowiedz(pytanie):
     specjalna = komendy(pytanie)
     if specjalna: return specjalna
@@ -300,7 +275,20 @@ def odpowiedz(pytanie):
         if opis:
             ucz(pytanie)
             return ". ".join([z.strip() for z in opis.split(".") if z.strip()][:2]) + "."
-    start = None
+    # SPOJNOSC: jedna odpowiedz, jeden temat, zdania z jednego zrodla
+    if len(wazne) >= 1:
+        opis_spojny = szukaj_wikipedia(" ".join(wazne))
+        if opis_spojny:
+            zdania_spojne = [z.strip() for z in opis_spojny.split(".") if len(z.strip()) > 25]
+            pasujace = [i for i, z in enumerate(zdania_spojne) if any(w in czysc(z) for w in wazne)]
+            if pasujace:
+                i = pasujace[0]
+                wybrane = zdania_spojne[i:i+2]
+                ucz(pytanie)
+                return ". ".join(wybrane) + "."
+            if zdania_spojne:
+                ucz(pytanie)
+                return ". ".join(zdania_spojne[:2]) + "."    start = None
     for a, b in zip(wazne, wazne[1:]):
         if (a, b) in trzy: start = (a, b)
     if not start:
