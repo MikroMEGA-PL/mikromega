@@ -34,7 +34,7 @@ def aktywacja():
         k = pole.get().strip().upper()
         uzyte = set(json.load(open(UZYTE, encoding="utf-8"))) if os.path.exists(UZYTE) else set()
         if k in uzyte: blad.config(text="Ten klucz już był użyty")
-        elif k in KLUCZE:
+        elif hashlib.sha256(k.encode()).hexdigest() in KLUCZE:
             uzyte.add(k); json.dump(sorted(uzyte), open(UZYTE, "w", encoding="utf-8"))
             json.dump({"klucz": k}, open(LICENCJA, "w", encoding="utf-8"))
             wynik["ok"] = True; o.destroy()
@@ -542,4 +542,5 @@ if aktywacja():
     status_chmury(o, chmura_info, pasek_update)
     preload_glosu()
     o.mainloop()
+
 
