@@ -109,10 +109,19 @@ def doczytaj(slowo):
         return dane.get("extract", "")[:220]
     except: return ""
 
+def szukaj_wikipedia(pytanie):
+    try:
+        url = "https://pl.wikipedia.org/w/api.php?action=opensearch&limit=1&format=json&search=" + urllib.parse.quote(pytanie)
+        req = urllib.request.Request(url, headers={"User-Agent": "MikroMEGA/2.0"})
+        dane = json.loads(urllib.request.urlopen(req, timeout=8).read().decode("utf-8"))
+        if len(dane) > 1 and dane[1]:
+            return doczytaj(dane[1][0])
+    except: pass
+    return ""
 def odpowiedz(pytanie):
     if pytanie.strip().endswith('?') or czysc(pytanie).split()[:2] in (['co','to'],['czym','jest'],['kto','to'],['jak','dziala']):
         opis = szukaj_wikipedia(' '.join(s for s in czysc(pytanie).split() if s not in ('co','to','jest','czym','kto','jak','dziala')))
-        if opis: return '. '.join(z.strip() for z in opis.split('.') if z.strip())[:2] + '.'
+        if opis: return '. '.join([z.strip() for z in opis.split('.') if z.strip()][:2]) + '.'
     global temat
     slowa = czysc(pytanie).split()
     temat = (temat + slowa)[-14:]
@@ -215,7 +224,11 @@ if aktywacja():
         status.config(text=f"● {len(trzy)} połączeń")
         dymek("Ty", t)
         def praca():
-            odp = odpowiedz(t); ostatnie["odpowiedz"] = odp
+            try:
+                odp = odpowiedz(t)
+            except Exception as e:
+                odp = f'BLAD ODPOWIEDZI: {e}'
+            ostatnie["odpowiedz"] = odp
             o.after(0, lambda: dymek("Mega", odp))
         threading.Thread(target=praca, daemon=True).start()
     def wyslij(e=None):
@@ -244,6 +257,7 @@ if aktywacja():
     tk.Label(glowna, text=f"MikroMEGA {WERSJA} uczy się co 2 godziny i może się mylić.", bg=TLO, fg=SZARY, font=("Segoe UI", 9)).pack(side="bottom", pady=(0, 10))
     pole.bind("<Return>", wyslij)
     czat.pack(fill="both", expand=True); nowy_czat(); o.state("zoomed"); o.after(300, pole.focus_force); o.mainloop()
+
 
 
 
