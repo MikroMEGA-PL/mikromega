@@ -1,33 +1,23 @@
 ﻿name: Trening MEGA
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "0 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
-concurrency:
-  group: trening-mega
-  cancel-in-progress: false
 jobs:
-  trenuj:
+  trening:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install yt-dlp
-      - name: Trenuj ciagle
-        run: |
+      - run: python trening.py
+      - run: |
           git config user.name "MikroMEGA"
           git config user.email "mega@mikromega.local"
-          for runda in $(seq 1 10); do
-            echo "=== RUNDA $runda ==="
-            git pull --rebase || true
-            python trening.py || echo "Runda pominieta"
-            git add mozg.json
-            git commit -m "Nowy mozg runda $runda" || echo "Bez zmian"
-            git push || echo "Push pominiety"
-            if [ "$runda" -lt 10 ]; then sleep 1500; fi
-          done
+          git add -A
+          git commit -m "Trening: wiekszy mozg" || echo "brak zmian"
+          git push

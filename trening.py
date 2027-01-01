@@ -1,68 +1,69 @@
-﻿from mozg import Mozg
-import os, json, subprocess, random, urllib.request, xml.etree.ElementTree as ET
-from collections import Counter
-m = Mozg()
-if os.path.exists("mozg.json"):
-    dane = json.load(open("mozg.json", encoding="utf-8"))
-    for k, v in dane["trzy"].items():
-        a, b = k.split(" ", 1); m.trzy[(a, b)] = Counter(v)
-    for k, v in dane["dwa"].items(): m.dwa[k] = Counter(v)
-    print("Stary mozg:", len(m.trzy))
-m.ucz("zielony plymouth superbird ma wielkie skrzydlo i chowane swiatla i silnik v8 a mikromega uczy sie ze wszystkiego i od kazdego")
-licznik = Counter()
-
-tematy = ["Plymouth Superbird","Polska","Kosmos","Karate","Samochód","Ziemia","Słońce","Piłka nożna",
-          "Komputer","Internet","Muzyka","Film","Zwierzęta","Ocean","Góry","Historia","Nauka","Sport",
-          "Jedzenie","Szkoła","Gry komputerowe","Telewizja","Książka","Miasto","Rzeka","Las"]
-for t in tematy:
-    try:
-        if m.ucz_wikipedia(t): licznik["wikipedia_tematy"] += 1
-    except: pass
+﻿import json, os, re, random, urllib.request, urllib.parse
+from collections import defaultdict, Counter
 from concurrent.futures import ThreadPoolExecutor
-def jedna_losowa(_):
-    try: return 1 if m.ucz_wikipedia() else 0
-    except: return 0
-with ThreadPoolExecutor(max_workers=10) as pula:
-    licznik["wikipedia_losowa"] = sum(pula.map(jedna_losowa, range(400)))
-print("Wikipedia:", licznik["wikipedia_tematy"] + licznik["wikipedia_losowa"])
 
-rssy = ["https://tvn24.pl/najnowsze.xml", "https://www.polsatnews.pl/rss/wszystkie.xml",
-        "https://wydarzenia.interia.pl/feed", "https://wiadomosci.onet.pl/.feed",
-        "https://www.rmf24.pl/feed", "https://sport.interia.pl/feed"]
-for url in rssy:
+BASE = os.path.dirname(os.path.abspath(__file__))
+# znajdz mozg.json gdziekolwiek jest
+MOZG = None
+for korzen, _, pliki in os.walk(BASE):
+    if ".git" in korzen: continue
+    if "mozg.json" in pliki:
+        MOZG = os.path.join(korzen, "mozg.json"); break
+if not MOZG: MOZG = os.path.join(BASE, "mozg.json")
+print("Mozg:", MOZG)
+
+trzy, dwa = defaultdict(Counter), defaultdict(Counter)
+if os.path.exists(MOZG):
+    dane = json.load(open(MOZG, encoding="utf-8"))
+    for k, v in dane["trzy"].items():
+        a, b = k.split(" ", 1); trzy[(a, b)] = Counter(v)
+    for k, v in dane["dwa"].items(): dwa[k] = Counter(v)
+start = len(trzy)
+print("Start:", start, "polaczen")
+
+def czysc(t):
+    return re.sub(r"\s+", " ", re.sub(r"[^a-ząćęłńóśźż0-9.!? ]", " ", t.lower())).strip()
+def ucz(tekst):
+    s = czysc(tekst).split()
+    for a, b, c in zip(s, s[1:], s[2:]): trzy[(a, b)][c] += 1
+    for a, b in zip(s, s[1:]): dwa[a][b] += 1
+
+def pobierz(temat):
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "MikroMEGA/2.0"})
-        korzen = ET.fromstring(urllib.request.urlopen(req, timeout=20).read())
-        for el in korzen.iter("item"):
-            tekst = " ".join((el.findtext(t) or "") for t in ("title", "description"))
-            if m.ucz(tekst): licznik["wiadomosci"] += 1
-        print("RSS ok:", url)
-    except Exception as e: print("RSS pominiety:", url, e)
-print("Wiadomosci:", licznik["wiadomosci"])
+        url = ("https://pl.wikipedia.org/w/api.php?action=query&prop=extracts|links"
+               "&explaintext=1&exsectionformat=plain&pllimit=20&format=json&titles="
+               + urllib.parse.quote(temat))
+        req = urllib.request.Request(url, headers={"User-Agent": "MikroMEGA-trening/3.0"})
+        dane = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
+        strona = list(dane["query"]["pages"].values())[0]
+        tekst = strona.get("extract", "")[:20000]
+        linki = [l["title"] for l in strona.get("links", []) if ":" not in l["title"]]
+        return tekst, linki
+    except Exception as e:
+        print("Blad", temat, e)
+        return "", []
 
-try:
-    req = urllib.request.Request("https://wolnelektury.pl/api/books/", headers={"User-Agent": "MikroMEGA/2.0"})
-    ksiazki = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))
-    random.shuffle(ksiazki)
-    for k in ksiazki[:25]:
-        tekst = (k.get("title") or "") + ". Autor " + (k.get("author") or "") + ". Gatunek " + (k.get("genre") or "") + "."
-        if m.ucz(tekst): licznik["ksiazki"] += 1
-except Exception as e: print("Ksiazki pominiete:", e)
-print("Ksiazki:", licznik["ksiazki"])
+TEMaty = ["Polska","Kosmos","Samochód","Plymouth Superbird","Karate","Zwierzęta","Ocean","Muzyka",
+"Sport","Historia","Nauka","Góry","Film","Komputer","Dinozaury","Księżyc","Las","Rzeka","Miasto",
+"Szkoła","Książka","Gra komputerowa","Fortnite","Minecraft","Roblox","Piłka nożna","Rower","Pociąg",
+"Samolot","Statek","Zamek","Król","Wojna światowa","Matematyka","Fizyka","Chemia","Biologia",
+"Geografia","Język polski","Anglia","Francja","Niemcy","Japonia","Ameryka","Afryka","Azja","Europa",
+"Słońce","Ziemia","Mars","Jowisz","Gwiazda","Wulkan","Pustynia","Wyspa","Jezioro","Zima","Lato"]
 
-yt_tematy = ["plymouth superbird","samochody","kosmos","karate","historia polski","zwierzeta","gry",
-             "muzyka","nauka","pilka nozna","gotowanie","memy","filmy","technologia","podroze","sport"]
-random.shuffle(yt_tematy)
-for temat in yt_tematy[:8]:
-    try:
-        wynik = subprocess.run(["yt-dlp", "--dump-json", "--no-warnings", f"ytsearch10:{temat}"],
-                               capture_output=True, text=True, timeout=300)
-        for linia in wynik.stdout.splitlines():
-            film = json.loads(linia)
-            if m.ucz((film.get("title") or "") + ". " + (film.get("description") or "")): licznik["youtube"] += 1
-        print(f"YouTube '{temat}': razem {licznik['youtube']}")
-    except Exception as e: print("YouTube pominiety:", temat, e)
+tematy = list(TEMaty)
+for runda in range(4):
+    print(f"Runda {runda+1}: {len(tematy)} tematow, 30 watkow")
+    with ThreadPoolExecutor(max_workers=30) as pula:
+        wyniki = list(pula.map(pobierz, tematy))
+    nowe = []
+    for tekst, linki in wyniki:
+        if tekst: ucz(tekst)
+        nowe.extend(linki)
+    random.shuffle(nowe)
+    tematy = list(dict.fromkeys(nowe))[:120]
+    print("Polaczen teraz:", len(trzy), f"(+{len(trzy)-start})")
 
-m.zapisz()
-print(f"GOTOWE. {dict(licznik)}, polaczen w mozgu: {len(m.trzy)}")
-
+dane = {"trzy": {f"{a} {b}": dict(v) for (a, b), v in trzy.items()},
+        "dwa": {k: dict(v) for k, v in dwa.items()}}
+json.dump(dane, open(MOZG, "w", encoding="utf-8"), ensure_ascii=False)
+print(f"GOTOWE: {start} -> {len(trzy)} polaczen (+{len(trzy)-start})")
