@@ -82,3 +82,4 @@ dane = {"trzy": {f"{a} {b}": dict(v) for (a, b), v in trzy.items()},
 json.dump(dane, open(MOZG, "w", encoding="utf-8"), ensure_ascii=False)
 print(f"GOTOWE: {start} -> {len(trzy)} polaczen (+{len(trzy)-start})")
 
+

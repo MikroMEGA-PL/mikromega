@@ -275,20 +275,6 @@ def odpowiedz(pytanie):
         if opis:
             ucz(pytanie)
             return ". ".join([z.strip() for z in opis.split(".") if z.strip()][:2]) + "."
-    # SPOJNOSC: jedna odpowiedz, jeden temat, zdania z jednego zrodla
-    if len(wazne) >= 1:
-        opis_spojny = szukaj_wikipedia(" ".join(wazne))
-        if opis_spojny:
-            zdania_spojne = [z.strip() for z in opis_spojny.split(".") if len(z.strip()) > 25]
-            pasujace = [i for i, z in enumerate(zdania_spojne) if any(w in czysc(z) for w in wazne)]
-            if pasujace:
-                i = pasujace[0]
-                wybrane = zdania_spojne[i:i+2]
-                ucz(pytanie)
-                return ". ".join(wybrane) + "."
-            if zdania_spojne:
-                ucz(pytanie)
-                return ". ".join(zdania_spojne[:2]) + "."
     start = None
     for a, b in zip(wazne, wazne[1:]):
         if (a, b) in trzy: start = (a, b)
@@ -589,7 +575,6 @@ if aktywacja():
     status_chmury(o, chmura_info, pasek_update)
     preload_glosu()
     o.mainloop()
-
 
 
 
