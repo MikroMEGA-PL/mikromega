@@ -288,7 +288,8 @@ def odpowiedz(pytanie):
                 return ". ".join(wybrane) + "."
             if zdania_spojne:
                 ucz(pytanie)
-                return ". ".join(zdania_spojne[:2]) + "."    start = None
+                return ". ".join(zdania_spojne[:2]) + "."
+    start = None
     for a, b in zip(wazne, wazne[1:]):
         if (a, b) in trzy: start = (a, b)
     if not start:
@@ -588,6 +589,7 @@ if aktywacja():
     status_chmury(o, chmura_info, pasek_update)
     preload_glosu()
     o.mainloop()
+
 
 
 
