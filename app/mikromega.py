@@ -267,3 +267,4 @@ if aktywacja():
 
 
 
+
