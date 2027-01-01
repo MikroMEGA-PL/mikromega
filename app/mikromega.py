@@ -264,6 +264,31 @@ def komendy15(pytanie):
         webbrowser.open("https://www.youtube.com/results?search_query=" + urllib.parse.quote(temat_f))
         return f"🎬 Otwieram filmiki na YouTube: {temat_f}"
     return None
+def komendy17(pytanie):
+    t = czysc(pytanie)
+    if t.startswith("projekt"):
+        nazwa = pytanie.split(":", 1)[-1].strip() if ":" in pytanie else "nowy"
+        folder = os.path.join(os.path.expanduser("~"), "Desktop", "MikroMEGA-projekty", nazwa)
+        os.makedirs(folder, exist_ok=True)
+        open(os.path.join(folder, "notatki.txt"), "a", encoding="utf-8").write(f"Projekt {nazwa} utworzony {datetime.datetime.now()}\n")
+        projekty = pamiec().get("projekty", [])
+        if nazwa not in projekty: projekty.append(nazwa); pamiec({"projekty": projekty})
+        return f"📁 Projekt {nazwa} utworzony na Pulpicie w MikroMEGA-projekty!"
+    if "moje projekty" in t:
+        projekty = pamiec().get("projekty", [])
+        return "📁 Projekty: " + ", ".join(projekty) if projekty else "Brak projektów. Wpisz: projekt: karate"
+    if t.startswith("instrukcja"):
+        tresc = pytanie.split(":", 1)[-1].strip()
+        pamiec({"instrukcja": tresc}); ucz(tresc)
+        return f"📌 Zapamiętałam instrukcję: {tresc}"
+    if t.startswith("codziennie"):
+        co = pytanie.split(":", 1)[-1].strip()
+        zadania = pamiec().get("codzienne", []); zadania.append(co); pamiec({"codzienne": zadania})
+        return f"⏰ Codzienne zadanie zapisane: {co}. Przypomnę przy starcie aplikacji!"
+    if "zadania codzienne" in t:
+        zadania = pamiec().get("codzienne", [])
+        return "⏰ " + "; ".join(zadania) if zadania else "Brak zadań. Wpisz: codziennie: ciekawostka"
+    return None
 def odpowiedz(pytanie):
     specjalna = komendy(pytanie)
     if specjalna: return specjalna
@@ -575,6 +600,7 @@ if aktywacja():
     status_chmury(o, chmura_info, pasek_update)
     preload_glosu()
     o.mainloop()
+
 
 
 
