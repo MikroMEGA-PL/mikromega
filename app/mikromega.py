@@ -67,7 +67,12 @@ def ucz(tekst, zapisz=True):
 def wczytaj_mozg():
     plik = os.path.join(BASE, "mozg.json")
     if os.path.exists(plik):
-        dane = json.load(open(plik, encoding="utf-8")); trzy.clear(); dwa.clear()
+        try:
+            import orjson
+            dane = orjson.loads(open(plik, "rb").read())
+        except:
+            dane = json.load(open(plik, encoding="utf-8"))
+        trzy.clear(); dwa.clear()
         for k, v in dane["trzy"].items():
             a, b = k.split(" ", 1); trzy[(a, b)] = Counter(v)
         for k, v in dane["dwa"].items(): dwa[k] = Counter(v)
@@ -93,6 +98,7 @@ def sprawdz_nowy_mozg():
     threading.Thread(target=praca, daemon=True).start()
 
 def doczytaj(slowo):
+    if slowo in cache_wiki: return cache_wiki[slowo]
     try:
         url = "https://pl.wikipedia.org/api/rest_v1/page/summary/" + urllib.parse.quote(slowo)
         req = urllib.request.Request(url, headers={"User-Agent": "MikroMEGA/2.0"})
@@ -233,6 +239,7 @@ if aktywacja():
     tk.Label(glowna, text=f"MikroMEGA {WERSJA} uczy się co 2 godziny i może się mylić.", bg=TLO, fg=SZARY, font=("Segoe UI", 9)).pack(side="bottom", pady=(0, 10))
     pole.bind("<Return>", wyslij)
     czat.pack(fill="both", expand=True); nowy_czat(); o.state("zoomed"); o.after(300, pole.focus_force); o.mainloop()
+
 
 
 

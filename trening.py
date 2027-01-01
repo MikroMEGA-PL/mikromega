@@ -18,10 +18,12 @@ for t in tematy:
     try:
         if m.ucz_wikipedia(t): licznik["wikipedia_tematy"] += 1
     except: pass
-for i in range(250):
-    try:
-        if m.ucz_wikipedia(): licznik["wikipedia_losowa"] += 1
-    except: pass
+from concurrent.futures import ThreadPoolExecutor
+def jedna_losowa(_):
+    try: return 1 if m.ucz_wikipedia() else 0
+    except: return 0
+with ThreadPoolExecutor(max_workers=10) as pula:
+    licznik["wikipedia_losowa"] = sum(pula.map(jedna_losowa, range(400)))
 print("Wikipedia:", licznik["wikipedia_tematy"] + licznik["wikipedia_losowa"])
 
 rssy = ["https://tvn24.pl/najnowsze.xml", "https://www.polsatnews.pl/rss/wszystkie.xml",
@@ -63,3 +65,4 @@ for temat in yt_tematy[:8]:
 
 m.zapisz()
 print(f"GOTOWE. {dict(licznik)}, polaczen w mozgu: {len(m.trzy)}")
+
