@@ -63,7 +63,22 @@ for runda in range(4):
     tematy = list(dict.fromkeys(nowe))[:120]
     print("Polaczen teraz:", len(trzy), f"(+{len(trzy)-start})")
 
+print("Zrodlo: YouTube napisy")
+try:
+    import subprocess, glob
+    for temat_yt in ["karate dla dzieci", "Plymouth Superbird", "Fortnite poradnik", "ciekawostki o kosmosie", "Minecraft poradnik"]:
+        subprocess.run(["yt-dlp", "--skip-download", "--write-auto-subs", "--sub-lang", "pl",
+                        "--sub-format", "vtt", "--max-downloads", "5",
+                        "-o", "/tmp/yt-%(id)s", f"ytsearch5:{temat_yt}"],
+                       timeout=240, capture_output=True)
+    for plik_vtt in glob.glob("/tmp/yt-*.vtt"):
+        tekst_vtt = open(plik_vtt, encoding="utf-8", errors="ignore").read()
+        czysty_vtt = re.sub(r"<[^>]+>|\d\d:\d\d:\d\d\.\d+ --> .*|WEBVTT", " ", tekst_vtt)
+        ucz(czysty_vtt[:30000])
+    print("YouTube OK, polaczen:", len(trzy))
+except Exception as e: print("YouTube blad", e)
 dane = {"trzy": {f"{a} {b}": dict(v) for (a, b), v in trzy.items()},
         "dwa": {k: dict(v) for k, v in dwa.items()}}
 json.dump(dane, open(MOZG, "w", encoding="utf-8"), ensure_ascii=False)
 print(f"GOTOWE: {start} -> {len(trzy)} polaczen (+{len(trzy)-start})")
+

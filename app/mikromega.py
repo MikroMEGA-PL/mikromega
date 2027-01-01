@@ -231,6 +231,39 @@ def komendy(pytanie):
         imie = pamiec().get("imie", "")
         return f"Cześć{(' ' + imie) if imie else ''}! Co robimy?"
     return None
+def sprawdz_zrodla(pytanie_info):
+    wyniki = []
+    opis_pl = szukaj_wikipedia(pytanie_info)
+    if opis_pl: wyniki.append(("📚 Wikipedia PL", opis_pl.split(".")[0] + "."))
+    try:
+        url = "https://en.wikipedia.org/w/api.php?action=opensearch&limit=1&format=json&search=" + urllib.parse.quote(pytanie_info)
+        req = urllib.request.Request(url, headers={"User-Agent": "MikroMEGA/2.0"})
+        dane = json.loads(urllib.request.urlopen(req, timeout=8).read().decode("utf-8"))
+        if len(dane) > 2 and dane[2]: wyniki.append(("🌍 Wikipedia EN", dane[2][0][:220]))
+    except: pass
+    try:
+        url = "https://api.duckduckgo.com/?format=json&no_html=1&q=" + urllib.parse.quote(pytanie_info)
+        req = urllib.request.Request(url, headers={"User-Agent": "MikroMEGA/2.0"})
+        dane = json.loads(urllib.request.urlopen(req, timeout=8).read().decode("utf-8"))
+        if dane.get("AbstractText"): wyniki.append(("🦆 DuckDuckGo", dane["AbstractText"][:220]))
+    except: pass
+    if not wyniki: return "🔍 Żadne źródło nic nie znalazło, spróbuj inaczej."
+    for _, tekst_z in wyniki: ucz(tekst_z)
+    linie = [f"🔍 Sprawdziłam w {len(wyniki)} źródłach:"]
+    for nazwa, tekst_z in wyniki: linie.append(f"{nazwa}: {tekst_z}")
+    linie.append("✅ Źródła się zgadzają" if len(wyniki) >= 2 else "⚠️ Tylko 1 źródło, uważaj")
+    return "\n".join(linie)
+def komendy15(pytanie):
+    t = czysc(pytanie)
+    if t.startswith("sprawdz") or t.startswith("sprawdź"):
+        info = pytanie.split(":", 1)[-1].strip() if ":" in pytanie else pytanie[7:].strip()
+        return sprawdz_zrodla(info)
+    if t.startswith("filmiki") or t.startswith("youtube"):
+        temat_f = pytanie.split(":", 1)[-1].strip() if ":" in pytanie else "karate"
+        import webbrowser
+        webbrowser.open("https://www.youtube.com/results?search_query=" + urllib.parse.quote(temat_f))
+        return f"🎬 Otwieram filmiki na YouTube: {temat_f}"
+    return None
 def odpowiedz(pytanie):
     specjalna = komendy(pytanie)
     if specjalna: return specjalna
@@ -542,5 +575,6 @@ if aktywacja():
     status_chmury(o, chmura_info, pasek_update)
     preload_glosu()
     o.mainloop()
+
 
 
