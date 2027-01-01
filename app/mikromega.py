@@ -96,7 +96,7 @@ def sprawdz_nowy_mozg():
                 if hashlib.md5(dane).hexdigest() != stara:
                     open(plik, "wb").write(dane); wczytaj_mozg()
             except: pass
-            time.sleep(2 * 60 * 60)
+            time.sleep(60 * 60)
     threading.Thread(target=praca, daemon=True).start()
 
 def doczytaj(slowo):
@@ -110,6 +110,9 @@ def doczytaj(slowo):
     except: return ""
 
 def odpowiedz(pytanie):
+    if pytanie.strip().endswith('?') or czysc(pytanie).split()[:2] in (['co','to'],['czym','jest'],['kto','to'],['jak','dziala']):
+        opis = szukaj_wikipedia(' '.join(s for s in czysc(pytanie).split() if s not in ('co','to','jest','czym','kto','jak','dziala')))
+        if opis: return '. '.join(z.strip() for z in opis.split('.') if z.strip())[:2] + '.'
     global temat
     slowa = czysc(pytanie).split()
     temat = (temat + slowa)[-14:]
@@ -241,6 +244,7 @@ if aktywacja():
     tk.Label(glowna, text=f"MikroMEGA {WERSJA} uczy się co 2 godziny i może się mylić.", bg=TLO, fg=SZARY, font=("Segoe UI", 9)).pack(side="bottom", pady=(0, 10))
     pole.bind("<Return>", wyslij)
     czat.pack(fill="both", expand=True); nowy_czat(); o.state("zoomed"); o.after(300, pole.focus_force); o.mainloop()
+
 
 
 
