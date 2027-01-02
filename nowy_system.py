@@ -17,14 +17,14 @@ KORZENIE = ["Kategoria:Główna","Kategoria:Nauka","Kategoria:Kultura","Kategori
 def norm(t):
     t = unicodedata.normalize("NFKD", str(t).lower())
     return "".join(c for c in t if not unicodedata.combining(c))
-def api(parametry, proby=3):
+def api(parametry, proby=6):
     for proba in range(proby):
         try:
             q = urllib.parse.urlencode(parametry)
             req = urllib.request.Request("https://pl.wikipedia.org/w/api.php?"+q,
                 headers={"User-Agent":"MikroMEGA-nowy/1.0"})
             return json.load(urllib.request.urlopen(req, timeout=30))
-        except Exception: time.sleep(1 + proba)
+        except Exception: time.sleep(5 * (proba + 1))
     return {}
 def otworz():
     db = sqlite3.connect("brain2.db")
@@ -44,7 +44,7 @@ def staty(db):
             for t in ("kategorie","tematy","fakty")}
 def odkryj_kategorie(db):
     znane = {w[0] for w in db.execute("SELECT nazwa FROM kategorie")}
-    kolejka = [(k, None) for k in KORZENIE if k.replace("Kategoria:","") not in znane]
+    kolejka = [(k, None) for k in KORZENIE]
     tematy = []
     while kolejka and time.time() - START < LIMIT * 0.4:
         paczka, kolejka = kolejka[:40], kolejka[40:]
@@ -53,7 +53,7 @@ def odkryj_kategorie(db):
             dane = api({"action":"query","list":"categorymembers","cmtitle":kat,
                         "cmlimit":200,"format":"json"})
             return kat, rodzic, dane.get("query",{}).get("categorymembers",[])
-        with ThreadPoolExecutor(max_workers=16) as pula:
+        with ThreadPoolExecutor(max_workers=4) as pula:
             for wynik in as_completed([pula.submit(pobierz,p) for p in paczka]):
                 kat, rodzic, czlonkowie = wynik.result()
                 kat_id = id_kat(db, kat.replace("Kategoria:",""), rodzic)
@@ -65,7 +65,7 @@ def odkryj_kategorie(db):
                             kolejka.append((m["title"], kat_id))
                     elif m.get("ns") == 0 and ":" not in m["title"]:
                         tematy.append((kat_id, m["title"]))
-        db.commit()
+        db.commit(); time.sleep(2)
         print(f"[nowy] kategorii: {staty(db)['kategorie']} | kolejka: {len(kolejka)} | tematow: {len(tematy)}", flush=True)
     return tematy
 def pobierz_paczke(tematy):
@@ -103,7 +103,7 @@ def uruchom():
     def obsluz(paczka):
         teksty = pobierz_paczke([t for _,t in paczka])
         return [(kat_id, t, fakty_z_tekstu(teksty.get(t,""))) for kat_id, t in paczka]
-    with ThreadPoolExecutor(max_workers=8) as pula:
+    with ThreadPoolExecutor(max_workers=4) as pula:
         for przyszlosc in as_completed([pula.submit(obsluz,p) for p in paczki]):
             if time.time() - START > LIMIT: break
             for kat_id, temat, fakty in przyszlosc.result():
