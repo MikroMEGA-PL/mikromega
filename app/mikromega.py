@@ -385,7 +385,7 @@ def status_chmury(okno, etykieta, pasek):
             szer = max(4, int(220 * ((time.time() - start) % 3600) / 3600))
             try: okno.after(0, lambda t=tekst, s=szer: (etykieta.config(text=t), pasek.config(width=s)))
             except: return
-            time.sleep(30)
+            time.sleep(600)
     threading.Thread(target=praca, daemon=True).start()
 def preload_glosu():
     def praca():
