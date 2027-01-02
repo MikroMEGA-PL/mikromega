@@ -325,10 +325,10 @@ def monitor_treningu(okno):
                 tekst, kolor = f"☁️ Ostatni trening OK ({minuty} min temu): {bieg['name']}", "#2ecc71"
             else:
                 tekst, kolor = f"☁️ Ostatni trening: {bieg['conclusion']} ({minuty} min temu)", "#e94560"
-        except Exception:
-            tekst, kolor = "☁️ Trening: brak polaczenia z GitHubem", "#aaaaaa"
+        except Exception as e:
+            tekst, kolor = f"☁️ Trening: blad GitHuba ({e})", "#aaaaaa"
         okno.after(0, lambda: etykieta.config(text=tekst, fg=kolor))
-        okno.after(30000, lambda: threading.Thread(target=sprawdz, daemon=True).start())
+        okno.after(300000, lambda: threading.Thread(target=sprawdz, daemon=True).start())
     threading.Thread(target=sprawdz, daemon=True).start()
 
 def zywe_uczenie(okno, status):
