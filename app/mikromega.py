@@ -295,36 +295,6 @@ def odpowiedz(pytanie):
     ucz(pytanie)
     wynik = " ".join(zdanie).strip(" ?").capitalize()
     return wynik if wynik.endswith((".", "!")) else wynik + "."
-
-# --- MONITOR TRENINGU W CHMURZE ---
-def monitor_treningu(okno):
-    import threading, urllib.request, json as _json, datetime
-    etykieta = tk.Label(okno, text="☁️ Trening: sprawdzam...", bg="#16213e",
-                        fg="#aaaaaa", font=("Segoe UI", 11, "bold"))
-    etykieta.pack(fill="x", padx=12, pady=(4, 4))
-    def sprawdz():
-        try:
-            req = urllib.request.Request(
-                "https://api.github.com/repos/MikroMEGA-PL/mikromega/actions/runs?per_page=1",
-                headers={"User-Agent": "MikroMEGA-app", "Accept": "application/vnd.github+json"})
-            dane = _json.loads(urllib.request.urlopen(req, timeout=10).read().decode("utf-8"))
-            bieg = dane["workflow_runs"][0]
-            start = datetime.datetime.fromisoformat(bieg["created_at"].replace("Z", "+00:00"))
-            minuty = int((datetime.datetime.now(datetime.timezone.utc) - start).total_seconds() // 60)
-            if bieg["status"] == "in_progress":
-                tekst, kolor = f"☁️ Trening LECI od {minuty} min: {bieg['name']}", "#2ecc71"
-            elif bieg["status"] == "queued":
-                tekst, kolor = "☁️ Trening czeka w kolejce...", "#f1c40f"
-            elif bieg["conclusion"] == "success":
-                tekst, kolor = f"☁️ Ostatni trening OK ({minuty} min temu): {bieg['name']}", "#2ecc71"
-            else:
-                tekst, kolor = f"☁️ Ostatni trening: {bieg['conclusion']} ({minuty} min temu)", "#e94560"
-        except Exception as e:
-            tekst, kolor = "☁️ Trening: brak polaczenia z GitHubem", "#aaaaaa"
-        okno.after(0, lambda: etykieta.config(text=tekst, fg=kolor))
-        okno.after(30000, lambda: threading.Thread(target=sprawdz, daemon=True).start())
-    threading.Thread(target=sprawdz, daemon=True).start()
-
 def zywe_uczenie(okno, status):
     tematy = ["Kosmos","Polska","Samochód","Zwierzęta","Ocean","Muzyka","Sport","Historia","Nauka","Góry","Film","Komputer","Karate","Dinozaury","Księżyc","Las"]
     start = len(trzy)
@@ -350,7 +320,7 @@ def sprawdz_mozg_i_aplikacje(okno, status):
                 req = urllib.request.Request("https://raw.githubusercontent.com/MikroMEGA-PL/mikromega/main/app/mikromega.py", headers={"User-Agent": "MikroMEGA/2.0"})
                 nowa = urllib.request.urlopen(req, timeout=20).read()
                 plik_app = os.path.abspath(__file__)
-                if hashlib.md5(nowa).hexdigest() != hashlib.md5(open(plik_app, "rb").read()).hexdigest():
+                if hashlib.md5(nowa.replace(b'\r\n', b'\n')).hexdigest() != hashlib.md5(open(plik_app, "rb").read().replace(b'\r\n', b'\n')).hexdigest():
                     open(plik_app, "wb").write(nowa)
                     okno.after(0, lambda: status.config(text="🔄 nowa wersja! Restartuję..."))
                     time.sleep(3)
