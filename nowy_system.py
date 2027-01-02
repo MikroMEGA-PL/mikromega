@@ -3,7 +3,7 @@
 # Dziala OBOK starego treningu, niczego nie kasuje.
 import os, re, json, gzip, time, sqlite3, unicodedata, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
-LIMIT = int(os.environ.get("LIMIT_NOWY", "3600"))  # godzina na przebieg
+LIMIT = int(os.environ.get("LIMIT_NOWY", "1500"))  # godzina na przebieg
 START = time.time()
 KORZENIE = ["Kategoria:Główna","Kategoria:Nauka","Kategoria:Kultura","Kategoria:Sport",
  "Kategoria:Geografia","Kategoria:Historia","Kategoria:Technika","Kategoria:Przyroda",
