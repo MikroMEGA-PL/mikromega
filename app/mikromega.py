@@ -375,7 +375,7 @@ def status_chmury(okno, etykieta, pasek):
                 mozg_kiedy = json.loads(urllib.request.urlopen(req, timeout=10).read().decode("utf-8"))[0]["commit"]["author"]["date"][11:16] + " UTC"
             except: pass
             zostalo = 60 - int((time.time() - start) // 60) % 60
-            tekst = f"  ☁️ update za {zostalo} min (co 1h)\n  🧠 trening: {trening}\n  📚 nowy mózg: {mozg_kiedy}\n  🔢 połączeń: {len(trzy)}"
+            tekst = f"  ☁️ update za {zostalo} min (co 15 min)\n  🧠 trening: {trening}\n  📚 nowy mózg: {mozg_kiedy}\n  🔢 połączeń: {len(trzy)}"
             szer = max(4, int(220 * ((time.time() - start) % 3600) / 3600))
             try: okno.after(0, lambda t=tekst, s=szer: (etykieta.config(text=t), pasek.config(width=s)))
             except: return
@@ -420,7 +420,7 @@ if aktywacja():
         mb.showinfo("MikroMEGA", f"Połączeń: {len(trzy)}\nCzatów: {len(czaty)}\nUpdate: co 1 godzinę\nTrening: w chmurze")
     tk.Button(gora, text="📊", command=statystyki, bg=TLO, fg=TEKST, relief="flat", font=("Segoe UI", 14), cursor="hand2", activebackground=POLE).pack(side="right", padx=4)
     tk.Button(gora, text="🌙", command=zmien_motyw, bg=TLO, fg=TEKST, relief="flat", font=("Segoe UI", 14), cursor="hand2", activebackground=POLE).pack(side="right", padx=4)
-    tk.Label(gora, text="☁️ co 1h", bg=POLE, fg=ZIEL, font=("Segoe UI", 10, "bold"), padx=8, pady=3).pack(side="right", padx=6)
+    tk.Label(gora, text="☁️ co 15 min", bg=POLE, fg=ZIEL, font=("Segoe UI", 10, "bold"), padx=8, pady=3).pack(side="right", padx=6)
     obszar = tk.Canvas(glowna, bg=TLO, highlightthickness=0)
     pasek_scroll = tk.Scrollbar(glowna, orient="vertical", command=obszar.yview)
     obszar.configure(yscrollcommand=pasek_scroll.set)
@@ -594,7 +594,7 @@ if aktywacja():
                          ("🔊", lambda: glos.update(wlaczony=not glos["wlaczony"])), ("🎤", mikrofon)]:
         tk.Button(ramka, text=napis, command=akcja, bg=POLE, fg=TEKST, relief="flat", font=("Segoe UI", 13), cursor="hand2", activebackground="#3a3a3a").pack(side="right", padx=2)
     tk.Button(ramka, text="↑", command=wyslij, bg="white", fg="black", relief="flat", font=("Segoe UI", 16, "bold"), cursor="hand2", width=3).pack(side="right", padx=9, pady=8, ipady=3)
-    tk.Label(glowna, text=f"MikroMEGA {WERSJA} • update co 1h • trening w chmurze • czaty zapisują się same", bg=TLO, fg=SZARY, font=("Segoe UI", 9)).pack(pady=(2, 10))
+    tk.Label(glowna, text=f"MikroMEGA {WERSJA} • update co 15 min • trening w chmurze • czaty zapisują się same", bg=TLO, fg=SZARY, font=("Segoe UI", 9)).pack(pady=(2, 10))
     pole.bind("<Return>", wyslij)
     pole.bind("<Up>", lambda e: (pole.delete(0, "end"), pole.config(fg=TEKST), pole.insert(0, ostatnie["pytanie"])))
     o.bind("<Control-k>", lambda e: nowy_czat())
