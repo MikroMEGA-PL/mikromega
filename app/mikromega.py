@@ -347,10 +347,10 @@ def sprawdz_mozg_i_aplikacje(okno, status):
                 stara = hashlib.md5(open(plik, "rb").read()).hexdigest() if os.path.exists(plik) else ""
                 if hashlib.md5(dane).hexdigest() != stara:
                     open(plik, "wb").write(dane); wczytaj_mozg(); wczytaj_lokalny()
-                req = urllib.request.Request("https://raw.githubusercontent.com/MikroMEGA-PL/mikromega/main/app/mikromega.py", headers={"User-Agent": "MikroMEGA/2.0"})
+                req = urllib.request.Request("https://raw.githubusercontent.com/MikroMEGA-PL/mikromega/main/app/mikromega.py?t=" + str(int(time.time())), headers={"User-Agent": "MikroMEGA/2.0"})
                 nowa = urllib.request.urlopen(req, timeout=20).read()
                 plik_app = os.path.abspath(__file__)
-                if hashlib.md5(nowa.replace(b'\r\n', b'\n')).hexdigest() != hashlib.md5(open(plik_app, "rb").read().replace(b'\r\n', b'\n')).hexdigest():
+                if hashlib.md5(nowa).hexdigest() != hashlib.md5(open(plik_app, "rb").read()).hexdigest():
                     open(plik_app, "wb").write(nowa)
                     okno.after(0, lambda: status.config(text="🔄 nowa wersja! Restartuję..."))
                     time.sleep(3)
