@@ -24,7 +24,6 @@ def aktywacja():
     if os.path.exists(LICENCJA): return True
     wynik = {"ok": False}
     o = tk.Tk(); o.title("MikroMEGA"); o.geometry("520x580"); o.configure(bg=TLO); ikona(o)
-    monitor_treningu(o)
     tk.Label(o, text="M", bg=TLO, fg=ZIEL, font=("Segoe UI", 64, "bold")).pack(pady=(45, 0))
     tk.Label(o, text=f"MikroMEGA {WERSJA}", bg=TLO, fg=TEKST, font=("Segoe UI", 27, "bold")).pack()
     tk.Label(o, text="Wpisz klucz aktywacji", bg=TLO, fg=SZARY, font=("Segoe UI", 12)).pack(pady=14)
@@ -296,12 +295,13 @@ def odpowiedz(pytanie):
     ucz(pytanie)
     wynik = " ".join(zdanie).strip(" ?").capitalize()
     return wynik if wynik.endswith((".", "!")) else wynik + "."
+
 # --- MONITOR TRENINGU W CHMURZE ---
 def monitor_treningu(okno):
     import threading, urllib.request, json as _json, datetime
     etykieta = tk.Label(okno, text="☁️ Trening: sprawdzam...", bg="#16213e",
-                        fg="#aaaaaa", font=("Segoe UI", 10, "bold"))
-    etykieta.pack(fill="x", padx=12, pady=(0, 4))
+                        fg="#aaaaaa", font=("Segoe UI", 11, "bold"))
+    etykieta.pack(fill="x", padx=12, pady=(4, 4))
     def sprawdz():
         try:
             req = urllib.request.Request(
@@ -312,23 +312,19 @@ def monitor_treningu(okno):
             start = datetime.datetime.fromisoformat(bieg["created_at"].replace("Z", "+00:00"))
             minuty = int((datetime.datetime.now(datetime.timezone.utc) - start).total_seconds() // 60)
             if bieg["status"] == "in_progress":
-                tekst = f"☁️ Trening LECI od {minuty} min: {bieg['name']}"
-                kolor = "#2ecc71"
+                tekst, kolor = f"☁️ Trening LECI od {minuty} min: {bieg['name']}", "#2ecc71"
             elif bieg["status"] == "queued":
-                tekst = "☁️ Trening czeka w kolejce..."
-                kolor = "#f1c40f"
+                tekst, kolor = "☁️ Trening czeka w kolejce...", "#f1c40f"
             elif bieg["conclusion"] == "success":
-                tekst = f"☁️ Ostatni trening OK ({minuty} min temu): {bieg['name']}"
-                kolor = "#2ecc71"
+                tekst, kolor = f"☁️ Ostatni trening OK ({minuty} min temu): {bieg['name']}", "#2ecc71"
             else:
-                tekst = f"☁️ Ostatni trening: {bieg['conclusion']} ({minuty} min temu)"
-                kolor = "#e94560"
-        except Exception:
-            tekst, kolor = "☁️ Trening: brak połączenia z GitHubem", "#aaaaaa"
+                tekst, kolor = f"☁️ Ostatni trening: {bieg['conclusion']} ({minuty} min temu)", "#e94560"
+        except Exception as e:
+            tekst, kolor = "☁️ Trening: brak polaczenia z GitHubem", "#aaaaaa"
         okno.after(0, lambda: etykieta.config(text=tekst, fg=kolor))
         okno.after(30000, lambda: threading.Thread(target=sprawdz, daemon=True).start())
     threading.Thread(target=sprawdz, daemon=True).start()
-    return etykieta
+
 def zywe_uczenie(okno, status):
     tematy = ["Kosmos","Polska","Samochód","Zwierzęta","Ocean","Muzyka","Sport","Historia","Nauka","Góry","Film","Komputer","Karate","Dinozaury","Księżyc","Las"]
     start = len(trzy)
@@ -402,8 +398,7 @@ if aktywacja():
         except: return []
     def zapisz_czaty(): json.dump(czaty, open(CZATY_PLIK, "w", encoding="utf-8"), ensure_ascii=False)
     czaty = wczytaj_czaty(); aktywny = {"id": None}
-    o = tk.Tk(); o.title(f"MikroMEGA {WERSJA}"); o.geometry("1200x800"); o.minsize(900, 600); o.configure(bg=TLO); ikona(o); o.state("zoomed")
-    monitor_treningu(o)
+    o = tk.Tk(); o.title(f"MikroMEGA {WERSJA}"); o.geometry("1200x800"); o.minsize(900, 600); o.configure(bg=TLO); ikona(o); o.state("zoomed"); monitor_treningu(o)
     bok = tk.Frame(o, bg=BOK, width=270); bok.pack(side="left", fill="y"); bok.pack_propagate(False)
     logo = tk.Frame(bok, bg=BOK); logo.pack(fill="x", padx=16, pady=(20, 6))
     tk.Label(logo, text=" M ", bg=ZIEL, fg="black", font=("Segoe UI", 16, "bold")).pack(side="left")
@@ -610,7 +605,6 @@ if aktywacja():
     status_chmury(o, chmura_info, pasek_update)
     preload_glosu()
     o.mainloop()
-
 
 
 
