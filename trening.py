@@ -83,3 +83,10 @@ json.dump(dane, open(MOZG, "w", encoding="utf-8"), ensure_ascii=False)
 print(f"GOTOWE: {start} -> {len(trzy)} polaczen (+{len(trzy)-start})")
 
 
+
+# --- NOWY SYSTEM KATEGORII (obok starego, nic nie kasuje) ---
+try:
+    import nowy_system
+    nowy_system.uruchom()
+except Exception as e:
+    print("[nowy] blad, stary trening dziala dalej:", e)
