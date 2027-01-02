@@ -1,4 +1,10 @@
 ﻿import json, os, re, random, urllib.request, urllib.parse
+
+SMIECI_TRENING = ["praw autorskich", "licencji", "creative commons", "isbn", "issn",
+                  "zobacz tez", "przypisy", "bibliografia"]
+def czy_smiec(tekst):
+    t = tekst.lower()
+    return any(s in t for s in SMIECI_TRENING)
 from collections import defaultdict, Counter
 from concurrent.futures import ThreadPoolExecutor
 

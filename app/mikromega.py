@@ -1,4 +1,10 @@
 ﻿import tkinter as tk, os, json, random, re, urllib.request, urllib.parse, sys, datetime, threading, time, hashlib, math, string, subprocess
+
+SMIECI_TRENING = ["praw autorskich", "licencji", "creative commons", "isbn", "issn",
+                  "zobacz tez", "przypisy", "bibliografia"]
+def czy_smiec(tekst):
+    t = tekst.lower()
+    return any(s in t for s in SMIECI_TRENING)
 from collections import defaultdict, Counter
 BASE = os.path.dirname(os.path.abspath(__file__))
 LICENCJA = os.path.join(BASE, "licencja.json")

@@ -1,4 +1,10 @@
 ﻿# -*- coding: utf-8 -*-
+
+SMIECI_TRENING = ["praw autorskich", "licencji", "creative commons", "isbn", "issn",
+                  "zobacz tez", "przypisy", "bibliografia"]
+def czy_smiec(tekst):
+    t = tekst.lower()
+    return any(s in t for s in SMIECI_TRENING)
 # NOWY SYSTEM: prawdziwe kategorie Wikipedii + mapa w brain2.db
 # Dziala OBOK starego treningu, niczego nie kasuje.
 import os, re, json, gzip, time, sqlite3, unicodedata, urllib.request, urllib.parse
